@@ -11,10 +11,18 @@ npm run dev
 
 ## Supabase
 
-Скопируйте `.env.example` в `.env` и укажите URL и anon key проекта.
-Затем выполните SQL из `supabase/schema.sql` в SQL Editor Supabase.
+Скопируйте `.env.example` в `.env.local` для локальной разработки и укажите URL
+проекта и его публичный anon/publishable key. Не используйте `service_role` key
+в браузере и не добавляйте ключи в Git.
 
-Без переменных Supabase форма записи сохраняет заявки локально в браузере.
+Для GitHub Pages добавьте в **Settings → Secrets and variables → Actions**
+секреты `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY`. Следующая сборка применит их.
+Выполните `supabase/schema.sql` в SQL Editor проекта Supabase.
+
+В Supabase откройте **Authentication → URL Configuration** и укажите
+`https://zothed.github.io/pro.beuty-final/` как Site URL и Redirect URL.
+
+Пока переменные не заданы, форма записи использует локальное хранилище браузера.
 
 ## Публикация
 
