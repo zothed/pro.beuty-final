@@ -17,6 +17,50 @@ const services = [
   { name: 'Депиляция', text: 'Гладкость и бережный уход для чувствительной кожи', price: 'от 700 ₽', duration: '20–60 мин', image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=85' }
 ]
 
+const priceGroups = [
+  {
+    title: 'Волосы',
+    items: [
+      { name: 'Женская стрижка', detail: 'Мытьё, форма и укладка', price: 'от 2 800 ₽', service: 'Стрижка' },
+      { name: 'Мужская стрижка', detail: 'Стрижка и укладка', price: 'от 2 000 ₽', service: 'Стрижка' },
+      { name: 'Укладка', detail: 'Образ на каждый день или событие', price: 'от 1 800 ₽', service: 'Стрижка' },
+      { name: 'Окрашивание в один тон', detail: 'Стоимость зависит от длины волос', price: 'от 4 500 ₽', service: 'Окрашивание' },
+      { name: 'Сложное окрашивание', detail: 'Техника и план согласуются с мастером', price: 'от 8 500 ₽', service: 'Окрашивание' }
+    ]
+  },
+  {
+    title: 'Массаж',
+    items: [
+      { name: 'Расслабляющий массаж', detail: '60 минут', price: 'от 3 000 ₽', service: 'Массаж' },
+      { name: 'Массаж всего тела', detail: '90 минут', price: 'от 4 500 ₽', service: 'Массаж' }
+    ]
+  },
+  {
+    title: 'Маникюр и педикюр',
+    items: [
+      { name: 'Маникюр без покрытия', detail: 'Аппаратная или комбинированная техника', price: 'от 1 800 ₽', service: 'Маникюр' },
+      { name: 'Маникюр с покрытием', detail: 'Снятие и укрепление обсуждаются отдельно', price: 'от 2 500 ₽', service: 'Маникюр' },
+      { name: 'Педикюр', detail: 'Комплексный уход', price: 'от 2 200 ₽', service: 'Педикюр' },
+      { name: 'Педикюр с покрытием', detail: 'Уход и стойкое покрытие', price: 'от 3 200 ₽', service: 'Педикюр' }
+    ]
+  },
+  {
+    title: 'Макияж',
+    items: [
+      { name: 'Дневной макияж', detail: 'Естественный образ', price: 'от 2 800 ₽', service: 'Макияж' },
+      { name: 'Вечерний макияж', detail: 'Образ для особого события', price: 'от 4 000 ₽', service: 'Макияж' },
+      { name: 'Свадебный макияж', detail: 'Образ и предварительная консультация', price: 'от 6 500 ₽', service: 'Макияж' }
+    ]
+  },
+  {
+    title: 'Депиляция',
+    items: [
+      { name: 'Одна зона', detail: 'Точная стоимость зависит от выбранной зоны', price: 'от 700 ₽', service: 'Депиляция' },
+      { name: 'Комплекс зон', detail: 'Подбор процедуры с мастером', price: 'от 2 500 ₽', service: 'Депиляция' }
+    ]
+  }
+]
+
 const app = document.querySelector('#app')
 
 app.innerHTML = `
@@ -26,11 +70,18 @@ app.innerHTML = `
       <span class="brand-name">про.бьюти</span>
     </a>
     <nav class="nav" aria-label="Основная навигация">
-      <a class="nav-link active" href="#top"><span>01</span> Главная</a>
-      <a class="nav-link" href="#services"><span>02</span> Услуги</a>
-      <a class="nav-link" href="#masters"><span>03</span> Мастера</a>
-      <a class="nav-link" href="#studio"><span>04</span> Студия</a>
+      <a class="nav-link active" href="#top">Главная</a>
+      <a class="nav-link" href="#services">Услуги</a>
+      <a class="nav-link" href="#prices">Прайс-лист</a>
+      <a class="nav-link" href="#studio">Студия</a>
+      <a class="nav-link" href="#masters">Мастера</a>
+      <a class="nav-link" href="#contacts">Контакты</a>
     </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+      <span class="theme-symbol" aria-hidden="true">☾</span>
+      <span class="theme-label">Тёмная тема</span>
+      <span class="theme-switch" aria-hidden="true"><i></i></span>
+    </button>
     <button class="side-booking" id="openBooking">Записаться <b>↗</b></button>
     <button class="account-button" id="openAccount">
       <span class="account-avatar">К</span>
@@ -48,7 +99,11 @@ app.innerHTML = `
         <p class="hero-lead">Пространство спокойствия и безупречного ухода. Мы создаем образ, в котором вам комфортно быть собой.</p>
         <div class="hero-actions">
           <button class="primary-button" id="heroBooking">Записаться <span>→</span></button>
-          <a class="text-link" href="#services">Смотреть услуги <span>↓</span></a>
+          <a class="text-link" href="#prices">Смотреть прайс <span>↓</span></a>
+        </div>
+        <div class="hero-assurances">
+          <span><b>✳</b> Внимание к деталям</span>
+          <span><b>✳</b> Мастера своего дела</span>
         </div>
       </div>
       <div class="hero-image reveal">
@@ -56,6 +111,12 @@ app.innerHTML = `
         <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1100&q=88" alt="Женщина в студии красоты" fetchpriority="high">
         <div class="hero-caption"><span>Москва</span><span>Ежедневно 10:00—21:00</span></div>
       </div>
+    </section>
+
+    <section class="promise-strip" aria-label="Преимущества студии">
+      <div><strong>01</strong><span>Спокойный ритм<br>без спешки</span></div>
+      <div><strong>02</strong><span>Персональный<br>подбор ухода</span></div>
+      <div><strong>03</strong><span>Красота начинается<br>с заботы о себе</span></div>
     </section>
 
     <section class="services-section" id="services">
@@ -74,10 +135,35 @@ app.innerHTML = `
               <span class="service-arrow">↗</span>
             </button>
             <div class="service-info">
-              <p class="service-number">0${index + 1}</p>
               <h3>${service.name}</h3>
               <p>${service.text}</p>
               <div class="service-meta"><strong>${service.price}</strong><span>${service.duration}</span></div>
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    </section>
+
+    <section class="prices-section" id="prices">
+      <header class="section-header reveal">
+        <div>
+          <p class="eyebrow">Прозрачно и заранее</p>
+          <h2>Прайс-лист</h2>
+        </div>
+        <p>Указана стартовая стоимость. Точная цена зависит от объёма работы и согласуется с мастером до начала процедуры.</p>
+      </header>
+      <div class="price-groups">
+        ${priceGroups.map((group, index) => `
+          <article class="price-group reveal" style="--delay:${index * 50}ms">
+            <h3>${group.title}</h3>
+            <div class="price-rows">
+              ${group.items.map(item => `
+                <div class="price-row">
+                  <div class="price-description"><strong>${item.name}</strong><span>${item.detail}</span></div>
+                  <strong class="price-value">${item.price}</strong>
+                  <button class="price-booking" type="button" data-service="${item.service}" aria-label="Записаться: ${item.name}">↗</button>
+                </div>
+              `).join('')}
             </div>
           </article>
         `).join('')}
@@ -103,7 +189,7 @@ app.innerHTML = `
     <section class="masters-section" id="masters">
       <header class="section-header reveal">
         <div><p class="eyebrow">Команда</p><h2>Мастера, которым<br><em>можно доверять</em></h2></div>
-        <button class="outline-button">Все мастера <span>→</span></button>
+        <button class="outline-button" id="mastersBooking">Записаться к мастеру <span>→</span></button>
       </header>
       <div class="masters-grid">
         <article class="master-card reveal"><img src="https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=800&q=85" alt="Мастер Анна" loading="lazy"><div><h3>Анна Соколова</h3><p>Колорист · топ-мастер</p></div></article>
@@ -111,6 +197,20 @@ app.innerHTML = `
         <article class="master-card reveal"><img src="https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?auto=format&fit=crop&w=800&q=85" alt="Мастер София" loading="lazy"><div><h3>София Новикова</h3><p>Визажист</p></div></article>
       </div>
     </section>
+
+    <footer class="site-footer" id="contacts">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Про Бьюти — наверх">
+          <span class="brand-mark">пб</span>
+          <span class="brand-name">про.бьюти</span>
+        </a>
+        <p>Место, где забота о себе<br>становится приятной привычкой.</p>
+      </div>
+      <div class="footer-detail"><span>Мы рядом</span><strong>Москва</strong><small>Точный адрес подтвердим при записи</small></div>
+      <div class="footer-detail"><span>График работы</span><strong>Ежедневно</strong><small>10:00 — 21:00</small></div>
+      <button class="primary-button footer-button" id="footerBooking">Выбрать время <span>→</span></button>
+      <div class="footer-bottom"><span>про.бьюти · студия красоты</span><a href="#top">Наверх ↑</a></div>
+    </footer>
   </main>
 
   <div class="modal-backdrop" id="bookingModal" aria-hidden="true">
@@ -152,15 +252,59 @@ menuToggle.addEventListener('click', () => {
   const open = sidebar.classList.toggle('open')
   menuToggle.classList.toggle('open', open)
   menuToggle.setAttribute('aria-expanded', String(open))
+  menuToggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню')
 })
 
-document.querySelectorAll('.nav-link').forEach(link => {
+const navLinks = [...document.querySelectorAll('.nav-link')]
+function setActiveLink(id) {
+  navLinks.forEach(link => link.classList.toggle('active', link.hash === `#${id}`))
+}
+
+function updateActiveLink() {
+  const sections = navLinks
+    .map(link => document.querySelector(link.hash))
+    .filter(Boolean)
+  const marker = window.scrollY + window.innerHeight * 0.4
+  let activeSection = sections[0]
+  sections.forEach(section => {
+    if (section.getBoundingClientRect().top + window.scrollY <= marker) activeSection = section
+  })
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+    activeSection = sections.at(-1)
+  }
+  if (activeSection) setActiveLink(activeSection.id)
+}
+
+navLinks.forEach(link => {
   link.addEventListener('click', () => {
-    document.querySelectorAll('.nav-link').forEach(item => item.classList.remove('active'))
-    link.classList.add('active')
+    setActiveLink(link.hash.slice(1))
     sidebar.classList.remove('open')
     menuToggle.classList.remove('open')
+    menuToggle.setAttribute('aria-expanded', 'false')
+    menuToggle.setAttribute('aria-label', 'Открыть меню')
   })
+})
+window.addEventListener('scroll', updateActiveLink, { passive: true })
+window.addEventListener('resize', updateActiveLink)
+updateActiveLink()
+
+const themeToggle = document.querySelector('#themeToggle')
+const themeLabel = themeToggle.querySelector('.theme-label')
+const themeSymbol = themeToggle.querySelector('.theme-symbol')
+const storedTheme = localStorage.getItem('probeauty-theme')
+function setTheme(theme) {
+  const dark = theme === 'dark'
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#201a1c' : '#f7f3ed'
+  themeToggle.setAttribute('aria-pressed', String(dark))
+  themeLabel.textContent = dark ? 'Светлая тема' : 'Тёмная тема'
+  themeSymbol.textContent = dark ? '☼' : '☾'
+}
+setTheme(storedTheme === 'dark' ? 'dark' : 'light')
+themeToggle.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+  localStorage.setItem('probeauty-theme', next)
+  setTheme(next)
 })
 
 const bookingModal = document.querySelector('#bookingModal')
@@ -179,7 +323,7 @@ function closeModal(modal) {
   document.body.classList.remove('modal-open')
 }
 
-document.querySelectorAll('#openBooking, #heroBooking, .service-image').forEach(button => {
+document.querySelectorAll('#openBooking, #heroBooking, #footerBooking, #mastersBooking, .service-image, .price-booking').forEach(button => {
   button.addEventListener('click', () => {
     const service = button.dataset.service
     if (service) document.querySelector('#bookingService').value = service
@@ -273,7 +417,20 @@ const observer = new IntersectionObserver(entries => {
     }
   })
 }, { threshold: 0.12 })
-document.querySelectorAll('.reveal').forEach(element => observer.observe(element))
+const revealElements = [...document.querySelectorAll('.reveal')]
+revealElements.forEach(element => observer.observe(element))
+function revealScrolledElements() {
+  const viewportBottom = window.innerHeight + 160
+  revealElements.forEach(element => {
+    if (element.getBoundingClientRect().top < viewportBottom) {
+      element.classList.add('visible')
+      observer.unobserve(element)
+    }
+  })
+}
+window.addEventListener('scroll', revealScrolledElements, { passive: true })
+window.addEventListener('resize', revealScrolledElements)
+revealScrolledElements()
 
 document.querySelectorAll('img').forEach(image => {
   image.addEventListener('error', () => {
