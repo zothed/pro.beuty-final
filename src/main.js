@@ -1,0 +1,283 @@
+import './style.css'
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const supabase = supabaseUrl && supabaseKey
+  ? createClient(supabaseUrl, supabaseKey)
+  : null
+
+const services = [
+  { name: 'Стрижка', text: 'Женская и мужская стрижка, уходовая программа', price: 'от 2 000 ₽', duration: '60–90 мин', image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=900&q=85' },
+  { name: 'Окрашивание', text: 'Тон в тон, сложное окрашивание и блонд', price: 'от 4 500 ₽', duration: '120–240 мин', image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=85' },
+  { name: 'Массаж', text: 'Расслабляющий и коррекционный уход для тела', price: 'от 3 000 ₽', duration: '60–90 мин', image: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=900&q=85' },
+  { name: 'Маникюр', text: 'Аппаратный маникюр, покрытие и нейл-дизайн', price: 'от 1 800 ₽', duration: '60–120 мин', image: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=900&q=85' },
+  { name: 'Педикюр', text: 'Комплексный уход и стильное покрытие', price: 'от 2 200 ₽', duration: '60–120 мин', image: 'https://images.unsplash.com/photo-1519014816548-bf5fe059798b?auto=format&fit=crop&w=900&q=85' },
+  { name: 'Макияж', text: 'Дневной, вечерний и свадебный макияж', price: 'от 2 800 ₽', duration: '60–120 мин', image: 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=900&q=85' },
+  { name: 'Депиляция', text: 'Гладкость и бережный уход для чувствительной кожи', price: 'от 700 ₽', duration: '20–60 мин', image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=85' }
+]
+
+const app = document.querySelector('#app')
+
+app.innerHTML = `
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#top" aria-label="Про Бьюти на главную">
+      <span class="brand-mark">пб</span>
+      <span class="brand-name">про.бьюти</span>
+    </a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a class="nav-link active" href="#top"><span>01</span> Главная</a>
+      <a class="nav-link" href="#services"><span>02</span> Услуги</a>
+      <a class="nav-link" href="#masters"><span>03</span> Мастера</a>
+      <a class="nav-link" href="#studio"><span>04</span> Студия</a>
+    </nav>
+    <button class="side-booking" id="openBooking">Записаться <b>↗</b></button>
+    <button class="account-button" id="openAccount">
+      <span class="account-avatar">К</span>
+      <span><small>Личный кабинет</small><b>Войти</b></span>
+    </button>
+  </aside>
+  <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false">
+    <span></span><span></span>
+  </button>
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">Салон красоты и wellness</p>
+        <h1>Красота,<br><em>которая чувствуется</em></h1>
+        <p class="hero-lead">Пространство спокойствия и безупречного ухода. Мы создаем образ, в котором вам комфортно быть собой.</p>
+        <div class="hero-actions">
+          <button class="primary-button" id="heroBooking">Записаться <span>→</span></button>
+          <a class="text-link" href="#services">Смотреть услуги <span>↓</span></a>
+        </div>
+      </div>
+      <div class="hero-image reveal">
+        <div class="image-orbit"><span>beauty<br>&amp; care</span></div>
+        <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1100&q=88" alt="Женщина в студии красоты" fetchpriority="high">
+        <div class="hero-caption"><span>Москва</span><span>Ежедневно 10:00—21:00</span></div>
+      </div>
+    </section>
+
+    <section class="services-section" id="services">
+      <header class="section-header reveal">
+        <div>
+          <p class="eyebrow">Наши услуги</p>
+          <h2>Полный ритуал<br><em>вашей красоты</em></h2>
+        </div>
+        <p>От точной стрижки до расслабляющего ухода — бережные процедуры и внимание к деталям.</p>
+      </header>
+      <div class="service-list" id="serviceList">
+        ${services.map((service, index) => `
+          <article class="service-card reveal" style="--delay:${index * 60}ms">
+            <button class="service-image" data-service="${service.name}" aria-label="Записаться на ${service.name}">
+              <img src="${service.image}" alt="${service.name}" loading="lazy" width="900" height="650">
+              <span class="service-arrow">↗</span>
+            </button>
+            <div class="service-info">
+              <p class="service-number">0${index + 1}</p>
+              <h3>${service.name}</h3>
+              <p>${service.text}</p>
+              <div class="service-meta"><strong>${service.price}</strong><span>${service.duration}</span></div>
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    </section>
+
+    <section class="studio-section" id="studio">
+      <div class="studio-photo reveal">
+        <img src="https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1100&q=85" alt="Интерьер студии красоты" loading="lazy">
+      </div>
+      <div class="studio-copy reveal">
+        <p class="eyebrow">О студии</p>
+        <h2>Пространство,<br><em>где хочется остаться</em></h2>
+        <p>Мы создали тихую гавань в центре города. Здесь нет спешки — только спокойная атмосфера, профессиональный уход и мастера, которые слышат вас.</p>
+        <div class="studio-stats">
+          <div><strong>7</strong><span>направлений<br>красоты</span></div>
+          <div><strong>12+</strong><span>лет опыта<br>мастеров</span></div>
+          <div><strong>98%</strong><span>довольных<br>клиентов</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="masters-section" id="masters">
+      <header class="section-header reveal">
+        <div><p class="eyebrow">Команда</p><h2>Мастера, которым<br><em>можно доверять</em></h2></div>
+        <button class="outline-button">Все мастера <span>→</span></button>
+      </header>
+      <div class="masters-grid">
+        <article class="master-card reveal"><img src="https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=800&q=85" alt="Мастер Анна" loading="lazy"><div><h3>Анна Соколова</h3><p>Колорист · топ-мастер</p></div></article>
+        <article class="master-card reveal"><img src="https://images.unsplash.com/photo-1559599101-f09722fb4948?auto=format&fit=crop&w=800&q=85" alt="Мастер Мария" loading="lazy"><div><h3>Мария Левина</h3><p>Нейл-мастер</p></div></article>
+        <article class="master-card reveal"><img src="https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?auto=format&fit=crop&w=800&q=85" alt="Мастер София" loading="lazy"><div><h3>София Новикова</h3><p>Визажист</p></div></article>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="bookingModal" aria-hidden="true">
+    <section class="booking-modal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+      <button class="modal-close" data-close-modal aria-label="Закрыть">×</button>
+      <div class="booking-heading"><p class="eyebrow">Онлайн-запись</p><h2 id="bookingTitle">Выберите удобное время</h2></div>
+      <form id="bookingForm">
+        <label>Услуга<select name="service" id="bookingService" required>${services.map(s => `<option>${s.name}</option>`).join('')}</select></label>
+        <div class="form-row">
+          <label>Дата<input type="date" name="date" required></label>
+          <label>Время<select name="time" required><option>10:00</option><option>11:30</option><option>13:00</option><option>15:30</option><option>17:00</option><option>18:30</option></select></label>
+        </div>
+        <label>Имя<input type="text" name="name" placeholder="Как к вам обращаться?" required></label>
+        <label>Телефон<input type="tel" name="phone" placeholder="+7 (___) ___-__-__" pattern=".{10,}" required></label>
+        <button class="primary-button form-submit" type="submit">Записаться <span>→</span></button>
+        <p class="form-status" id="bookingStatus" role="status"></p>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="accountModal" aria-hidden="true">
+    <section class="booking-modal account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <button class="modal-close" data-close-modal aria-label="Закрыть">×</button>
+      <div class="booking-heading"><p class="eyebrow">Личный кабинет</p><h2 id="accountTitle">Добро пожаловать</h2></div>
+      <form id="accountForm">
+        <label>Email<input type="email" name="email" placeholder="you@example.com" required></label>
+        <label>Пароль<input type="password" name="password" placeholder="Минимум 6 символов" minlength="6" required></label>
+        <button class="primary-button form-submit" type="submit">Войти <span>→</span></button>
+        <button class="signup-link" type="button" id="signupToggle">Создать аккаунт</button>
+        <p class="form-status" id="accountStatus" role="status"></p>
+      </form>
+    </section>
+  </div>
+`
+
+const sidebar = document.querySelector('#sidebar')
+const menuToggle = document.querySelector('#menuToggle')
+menuToggle.addEventListener('click', () => {
+  const open = sidebar.classList.toggle('open')
+  menuToggle.classList.toggle('open', open)
+  menuToggle.setAttribute('aria-expanded', String(open))
+})
+
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', () => {
+    document.querySelectorAll('.nav-link').forEach(item => item.classList.remove('active'))
+    link.classList.add('active')
+    sidebar.classList.remove('open')
+    menuToggle.classList.remove('open')
+  })
+})
+
+const bookingModal = document.querySelector('#bookingModal')
+const accountModal = document.querySelector('#accountModal')
+const dateInput = document.querySelector('input[name="date"]')
+dateInput.min = new Date().toISOString().split('T')[0]
+
+function openModal(modal) {
+  modal.classList.add('open')
+  modal.setAttribute('aria-hidden', 'false')
+  document.body.classList.add('modal-open')
+}
+function closeModal(modal) {
+  modal.classList.remove('open')
+  modal.setAttribute('aria-hidden', 'true')
+  document.body.classList.remove('modal-open')
+}
+
+document.querySelectorAll('#openBooking, #heroBooking, .service-image').forEach(button => {
+  button.addEventListener('click', () => {
+    const service = button.dataset.service
+    if (service) document.querySelector('#bookingService').value = service
+    openModal(bookingModal)
+  })
+})
+document.querySelector('#openAccount').addEventListener('click', () => openModal(accountModal))
+document.querySelectorAll('[data-close-modal]').forEach(button => button.addEventListener('click', () => closeModal(button.closest('.modal-backdrop'))))
+document.querySelectorAll('.modal-backdrop').forEach(modal => modal.addEventListener('click', event => {
+  if (event.target === modal) closeModal(modal)
+}))
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(closeModal)
+})
+
+document.querySelector('#bookingForm').addEventListener('submit', async event => {
+  event.preventDefault()
+  const form = event.currentTarget
+  const status = document.querySelector('#bookingStatus')
+  const submit = form.querySelector('[type="submit"]')
+  submit.disabled = true
+  status.textContent = 'Сохраняем запись…'
+
+  const data = Object.fromEntries(new FormData(form))
+  try {
+    if (supabase) {
+      const { error } = await supabase.from('bookings').insert({
+        service: data.service,
+        date: data.date,
+        time: data.time,
+        name: data.name,
+        phone: data.phone
+      })
+      if (error) throw error
+    } else {
+      const saved = JSON.parse(localStorage.getItem('probeauty-bookings') || '[]')
+      saved.push({ ...data, createdAt: new Date().toISOString() })
+      localStorage.setItem('probeauty-bookings', JSON.stringify(saved))
+    }
+    status.textContent = 'Запись оформлена. Мы скоро вам позвоним!'
+    form.reset()
+  } catch (error) {
+    console.error(error)
+    status.textContent = 'Не удалось сохранить запись. Попробуйте позже.'
+  } finally {
+    submit.disabled = false
+  }
+})
+
+let createAccount = false
+document.querySelector('#signupToggle').addEventListener('click', event => {
+  createAccount = !createAccount
+  const submit = document.querySelector('#accountForm [type="submit"]')
+  document.querySelector('#accountTitle').textContent = createAccount ? 'Создать аккаунт' : 'Добро пожаловать'
+  submit.innerHTML = createAccount ? 'Создать аккаунт <span>→</span>' : 'Войти <span>→</span>'
+  event.currentTarget.textContent = createAccount ? 'Уже есть аккаунт' : 'Создать аккаунт'
+})
+
+document.querySelector('#accountForm').addEventListener('submit', async event => {
+  event.preventDefault()
+  const form = event.currentTarget
+  const status = document.querySelector('#accountStatus')
+  const submit = form.querySelector('[type="submit"]')
+  const data = Object.fromEntries(new FormData(form))
+  submit.disabled = true
+  status.textContent = createAccount ? 'Создаем аккаунт…' : 'Входим…'
+
+  try {
+    if (!supabase) {
+      status.textContent = 'Подключите Supabase через переменные VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY.'
+      return
+    }
+    const action = createAccount
+      ? supabase.auth.signUp({ email: data.email, password: data.password })
+      : supabase.auth.signInWithPassword({ email: data.email, password: data.password })
+    const { error } = await action
+    if (error) throw error
+    status.textContent = createAccount ? 'Аккаунт создан. Проверьте email.' : 'Вы успешно вошли.'
+  } catch (error) {
+    status.textContent = error.message || 'Не удалось выполнить вход.'
+  } finally {
+    submit.disabled = false
+  }
+})
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible')
+      observer.unobserve(entry.target)
+    }
+  })
+}, { threshold: 0.12 })
+document.querySelectorAll('.reveal').forEach(element => observer.observe(element))
+
+document.querySelectorAll('img').forEach(image => {
+  image.addEventListener('error', () => {
+    if (!image.src.endsWith('/placeholder.svg')) image.src = '/placeholder.svg'
+  })
+  if (image.complete && image.naturalWidth === 0) image.src = '/placeholder.svg'
+})
