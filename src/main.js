@@ -330,7 +330,38 @@ document.querySelectorAll('#openBooking, #heroBooking, #footerBooking, #mastersB
     openModal(bookingModal)
   })
 })
-document.querySelector('#openAccount').addEventListener('click', () => openModal(accountModal))
+const accountButton = document.querySelector('#openAccount')
+const accountStatus = document.querySelector('#accountStatus')
+let activeSession = null
+function updateAccountButton(session) {
+  activeSession = session
+  accountButton.querySelector('.account-avatar').textContent = session?.user.email?.[0]?.toUpperCase() || 'К'
+  accountButton.querySelector('small').textContent = session ? session.user.email : 'Личный кабинет'
+  accountButton.querySelector('b').textContent = session ? 'Выйти' : 'Войти'
+}
+
+if (supabase) {
+  supabase.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      console.error(error)
+      return
+    }
+    updateAccountButton(data.session)
+  })
+  supabase.auth.onAuthStateChange((_event, session) => updateAccountButton(session))
+}
+
+accountButton.addEventListener('click', async () => {
+  if (!activeSession || !supabase) {
+    openModal(accountModal)
+    return
+  }
+  const { error } = await supabase.auth.signOut()
+  if (error) {
+    accountStatus.textContent = error.message
+    openModal(accountModal)
+  }
+})
 document.querySelectorAll('[data-close-modal]').forEach(button => button.addEventListener('click', () => closeModal(button.closest('.modal-backdrop'))))
 document.querySelectorAll('.modal-backdrop').forEach(modal => modal.addEventListener('click', event => {
   if (event.target === modal) closeModal(modal)
@@ -350,12 +381,15 @@ document.querySelector('#bookingForm').addEventListener('submit', async event =>
   const data = Object.fromEntries(new FormData(form))
   try {
     if (supabase) {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+      if (sessionError) throw sessionError
       const { error } = await supabase.from('bookings').insert({
         service: data.service,
         date: data.date,
         time: data.time,
         name: data.name,
-        phone: data.phone
+        phone: data.phone,
+        user_id: sessionData.session?.user.id ?? null
       })
       if (error) throw error
     } else {
@@ -385,7 +419,7 @@ document.querySelector('#signupToggle').addEventListener('click', event => {
 document.querySelector('#accountForm').addEventListener('submit', async event => {
   event.preventDefault()
   const form = event.currentTarget
-  const status = document.querySelector('#accountStatus')
+  const status = accountStatus
   const submit = form.querySelector('[type="submit"]')
   const data = Object.fromEntries(new FormData(form))
   submit.disabled = true
@@ -397,11 +431,17 @@ document.querySelector('#accountForm').addEventListener('submit', async event =>
       return
     }
     const action = createAccount
-      ? supabase.auth.signUp({ email: data.email, password: data.password })
+      ? supabase.auth.signUp({
+          email: data.email,
+          password: data.password,
+          options: { emailRedirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).href }
+        })
       : supabase.auth.signInWithPassword({ email: data.email, password: data.password })
-    const { error } = await action
+    const { data: authData, error } = await action
     if (error) throw error
-    status.textContent = createAccount ? 'Аккаунт создан. Проверьте email.' : 'Вы успешно вошли.'
+    status.textContent = createAccount && !authData.session
+      ? 'Аккаунт создан. Проверьте почту, чтобы подтвердить email.'
+      : createAccount ? 'Аккаунт создан.' : 'Вы успешно вошли.'
   } catch (error) {
     status.textContent = error.message || 'Не удалось выполнить вход.'
   } finally {
