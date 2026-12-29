@@ -15,3 +15,9 @@ npm run dev
 Затем выполните SQL из `supabase/schema.sql` в SQL Editor Supabase.
 
 Без переменных Supabase форма записи сохраняет заявки локально в браузере.
+
+## Публикация
+
+GitHub Actions собирает сайт командой `npm run build` и публикует `dist` в GitHub Pages
+при каждом обновлении `main`. На GitHub Pages Vite использует путь проекта
+`/pro.beuty-final/`; локальная разработка продолжает работать с корневого адреса.
