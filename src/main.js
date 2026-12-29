@@ -277,7 +277,8 @@ document.querySelectorAll('.reveal').forEach(element => observer.observe(element
 
 document.querySelectorAll('img').forEach(image => {
   image.addEventListener('error', () => {
-    if (!image.src.endsWith('/placeholder.svg')) image.src = '/placeholder.svg'
+    const placeholder = `${import.meta.env.BASE_URL}placeholder.svg`
+    if (image.src !== new URL(placeholder, window.location.href).href) image.src = placeholder
   })
-  if (image.complete && image.naturalWidth === 0) image.src = '/placeholder.svg'
+  if (image.complete && image.naturalWidth === 0) image.src = `${import.meta.env.BASE_URL}placeholder.svg`
 })
